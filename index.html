@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sessiyaga tayyorgarlik</title>
-<meta name="claude:search" content="Sessiya va yakuniy imtihonga tayyorgarlik testi: mashq va imtihon rejimlari, xatolar ustida ishlash, natijalar tarixi. savollarni matn qilib joylang yoki .txt fayl yuklang, sayt savol va variantlarni aralashtirib test o'tkazadi. Oxirida natija va xatolar ko'rsatiladi. A quiz maker and test player in Uzbek.">
+<meta name="description" content="Sessiya va yakuniy imtihonga tayyorgarlik testi: mashq va imtihon rejimlari, xatolar ustida ishlash, natijalar tarixi. Savollarni matn qilib joylang yoki .txt/.docx fayl yuklang.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -123,7 +123,7 @@ Keyingi savol</pre>
 <textarea id="aiq" aria-label="Variantsiz savollar" placeholder="Har bir savolni yangi qatorga yozing:
 1. O'zbekiston poytaxti qaysi shahar?
 2. Suvning kimyoviy formulasi qanday?"></textarea>
-<div class="row"><input type="password" id="apikey" autocomplete="off" aria-label="Gemini API kaliti" placeholder="Gemini API kaliti"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Bepul kalit olish</a></div>
+<div class="row"><input type="password" id="apikey" autocomplete="off" aria-label="Gemini API kaliti" placeholder="Gemini API kalitini kiriting (AIza...)"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Bepul kalit olish</a></div>
 <p class="mut">Kalit faqat shu brauzerda saqlanadi. Savollar Google'ga yuboriladi, shuning uchun maxfiy ma'lumot yozmang. AI xato qilishi mumkin, javoblarni tekshiring.</p>
 <div class="row"><button class="main" id="gen" type="button">AI bilan test tuzish</button></div>
 <p id="aimsg" role="status"></p>
@@ -178,7 +178,7 @@ function parse(text,first){
     for(const raw of text.split('\n')){
       const line=raw.trim();
       if(!line){blank=true;continue}
-      let m=line.match(/^(?:to['‘’ʻ`]?g['‘’ʻ`]?ri\s+)?(?:javob|answer|ответ)\s*[:\-–]\s*([A-HА-Е])\b/i);
+      let m=line.match(/^(?:to['‘’ʻ`]?g['‘’ʻ`]?ri\s+)?(?:javob|answer|ответ)\s*[:\-–]\s*([A-HА-Е])(?=$|\s|[.,;)])/i);
       if(m&&c&&c.o.length){
         const L=m[1].toUpperCase();
         const i=c.o.findIndex(o=>o.l===L);
@@ -271,23 +271,37 @@ function questions(text){
 }
 async function ask(list,key){
   const prompt="Quyidagi har bir savol uchun test tuz: bitta aniq to'g'ri javob va uchta ishonarli, lekin noto'g'ri variant. Savol matnini o'zgartirma, javoblarni savol tilida yoz. Faqat JSON massiv qaytar: [{\"q\":\"savol\",\"correct\":\"javob\",\"wrong\":[\"a\",\"b\",\"c\"]}]. Savollar: "+JSON.stringify(list);
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-  if(!r.ok)throw new Error(r.status===429?"So'rovlar limiti tugadi, birozdan keyin urinib ko'ring":r.status===400||r.status===403?'API kaliti qabul qilinmadi':'AI xizmati xatosi ('+r.status+')');
-  const d=await r.json();
-  return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''));
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok){
+    const apiErr=d?.error?.message||'';
+    if(r.status===429)throw new Error("So'rovlar limiti tugadi, birozdan keyin urinib ko'ring.");
+    if(r.status===401||r.status===403||(r.status===400&&/api\s*key/i.test(apiErr)))throw new Error('Gemini API kaliti noto‘g‘ri yoki faol emas.');
+    throw new Error(apiErr||'AI xizmati xatosi ('+r.status+')');
+  }
+  const raw=d?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+  if(!raw)throw new Error("AI javob qaytarmadi, qayta urinib ko'ring.");
+  let out;
+  try{out=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))}
+  catch(e){throw new Error("AI javobini o'qib bo'lmadi, qayta urinib ko'ring.")}
+  const arr=Array.isArray(out)?out:Array.isArray(out?.questions)?out.questions:Object.values(out||{}).find(Array.isArray);
+  if(!Array.isArray(arr))throw new Error("AI kutilgan formatda javob qaytarmadi.");
+  return arr.filter(x=>x&&x.q&&x.correct&&Array.isArray(x.wrong)&&x.wrong.length);
 }
 async function generate(){
   const list=questions($('aiq').value), key=$('apikey').value.trim(), msg=t=>$('aimsg').textContent=t;
   if(!list.length)return msg('Avval savollarni yozing.');
-  if(!key)return msg('API kalitini kiriting.');
+  if(!key)return msg('Avval Gemini API kalitini kiriting.');
   try{localStorage.setItem(KEY+'-api',key)}catch(e){}
   $('gen').disabled=true;const blocks=[], one=s=>String(s).replace(/\s+/g,' ').trim();let error='';
   try{
     for(let i=0;i<list.length;i+=20){
       msg(`Tuzilmoqda: ${i} / ${list.length}…`);
-      for(const x of await ask(list.slice(i,i+20),key))blocks.push([one(x.q),'#'+one(x.correct),...x.wrong.map(one)].join('\n====\n'));
+      const items=await ask(list.slice(i,i+20),key);
+      if(!items.length)throw new Error("AI savollar uchun variant tuza olmadi.");
+      for(const x of items)blocks.push([one(x.q),'#'+one(x.correct),...x.wrong.map(one)].join('\n====\n'));
     }
-  }catch(e){error=e instanceof TypeError?"AI bilan bog'lanib bo'lmadi. Internetni tekshiring (Claude ichidagi ko'rinishda AI ishlamaydi).":e.message}
+  }catch(e){error=e instanceof TypeError?"AI bilan bog'lanib bo'lmadi. Internet aloqasini tekshiring.":e.message}
   $('gen').disabled=false;
   if(blocks.length){files=[];$('src').value=blocks.join('\n++++\n');$('src').closest('details').open=true;check()}
   msg((blocks.length?`${blocks.length} ta savol tayyor. Javoblarni «matnni qo'lda joylash» bo'limida tekshiring. `:'')+error);
@@ -341,6 +355,7 @@ function draw(){
 }
 function finish(){
   clearInterval(timer);
+  if(!test.length)return;
   const right=test.filter(x=>x.a!==null&&x.o[x.a].ok).length, skip=test.filter(x=>x.a===null).length;
   record(right);save_('-run',null);
   const pc=Math.round(right/test.length*100);
@@ -370,6 +385,7 @@ drop.ondragover=()=>drop.classList.add('over');drop.ondragleave=()=>drop.classLi
 drop.ondrop=e=>{drop.classList.remove('over');load([...e.dataTransfer.files])};
 $('gen').onclick=generate;
 try{$('apikey').value=localStorage.getItem(KEY+'-api')||''}catch(e){}
+$('apikey').oninput=()=>{try{localStorage.setItem(KEY+'-api',$('apikey').value.trim())}catch(e){}};
 $('mine').onclick=()=>{const w=mistakes();start(w,w.length)};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const exam=b.dataset.m==='exam';
   $('inst').checked=!exam;$('mins').value=exam?Math.max(10,amount()):'';
@@ -409,7 +425,7 @@ $('next').onclick=()=>{cur++;draw()};
 $('end').onclick=end;
 $('quit').onclick=$('home').onclick=()=>show('setup');
 $('again').onclick=()=>start(parsed,amount());
-$('wrong').onclick=()=>{const w=test.filter(x=>x.a===null||!x.o[x.a].ok).map(x=>x.src);start(w,w.length)};
+$('wrong').onclick=()=>{const w=test.filter(x=>x.a===null||!x.o[x.a].ok).map(x=>x.src||x);start(w,w.length)};
 addEventListener('keydown',e=>{
   if($('quiz').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='ArrowLeft'&&cur>0){cur--;draw()}
