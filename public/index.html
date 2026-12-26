@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sessiyaga tayyorgarlik</title>
-<meta name="description" content="Sessiya va yakuniy imtihonga tayyorgarlik testi: mashq va imtihon rejimlari, xatolar ustida ishlash, natijalar tarixi. Savollarni matn qilib joylang yoki .txt/.docx fayl yuklang.">
+<meta name="description" content="Sessiya va yakuniy imtihonga tayyorgarlik testi: mashq va imtihon rejimlari, xatolar ustida ishlash, AI test tuzuvchi va savollarga javob topuvchi.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light;--card:#fff;--ink:#1e2338;--mut:#646b85;--line:#e3e6f2;--acc:#4f5bd5;--soft:#eef0ff;--on:#fff;--red:#ef6c57;--ok:#13794a;--okb:#e3f7ec;--no:#b83232;--nob:#fdeaea;--grad:linear-gradient(135deg,#4f5bd5,#7b4fd0)}
-*{box-sizing:border-box}
-:root{--bg:#f8f9fd;--g1:#e4e9ff;--g2:#ffeadf;--field:#fafbff;--tint:#f7f8ff;--dash:#c3c9f2;--tbg:#fff1ec;--tink:#a83a27}
+:root{color-scheme:light;--card:#fff;--ink:#1e2338;--mut:#646b85;--line:#e3e6f2;--acc:#4f5bd5;--soft:#eef0ff;--on:#fff;--red:#ef6c57;--ok:#13794a;--okb:#e3f7ec;--no:#b83232;--nob:#fdeaea;--grad:linear-gradient(135deg,#4f5bd5,#7b4fd0);--bg:#f8f9fd;--g1:#e4e9ff;--g2:#ffeadf;--field:#fafbff;--tint:#f7f8ff;--dash:#c3c9f2;--tbg:#fff1ec;--tink:#a83a27}
 :root[data-theme=dark]{color-scheme:dark;--card:#1a1d2c;--ink:#eceef8;--mut:#9aa1bd;--line:#30354d;--acc:#98a2ff;--soft:#282d4b;--on:#10121d;--ok:#8ce0b4;--okb:#163626;--no:#ffa8a8;--nob:#42202a;--grad:linear-gradient(135deg,#98a2ff,#bd9bf5);--bg:#10121b;--g1:#1c2146;--g2:#2d1d2b;--field:#141724;--tint:#171a2a;--dash:#454c74;--tbg:#3d241f;--tink:#ffb4a3}
+*{box-sizing:border-box}
 #theme{position:fixed;top:12px;right:12px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 "Manrope",system-ui,sans-serif;background:radial-gradient(900px 500px at 0 0,var(--g1),transparent),radial-gradient(800px 500px at 100% 10%,var(--g2),transparent),var(--bg);background-attachment:fixed}
 main{max-width:760px;margin:auto;padding:28px 14px 56px}
@@ -25,7 +24,7 @@ h2{display:flex;align-items:center;gap:10px;font-size:19px;margin:8px 0 12px;cou
 h2~h2{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
 h2::before{content:counter(sec);display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--acc);font-size:15px}
 p{margin:8px 0}.mut{color:var(--mut);font-size:14px}details{margin-top:8px}summary{cursor:pointer}
-textarea{width:100%;min-height:220px;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:13px/1.7 ui-monospace,monospace}
+textarea{width:100%;min-height:190px;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:13px/1.7 ui-monospace,monospace}
 button{font:inherit;font-weight:600;font-size:15px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 button:hover:not(:disabled){border-color:var(--acc);transform:translateY(-1px)}
 :focus-visible{outline:3px solid #9aa3f0;outline-offset:2px}
@@ -34,7 +33,14 @@ button.main{background:var(--grad);border-color:transparent;color:var(--on);box-
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
 input{accent-color:var(--acc)}input[type=number]{width:150px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit}
 #apikey{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit;font-size:16px}
-#ai{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}a{color:var(--acc)}#aimsg:not(:empty){font-weight:600}
+#ai{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--tint)}a{color:var(--acc)}#aimsg:not(:empty){font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.badge.ok{background:var(--okb);color:var(--ok)}
+.badge.warn{background:var(--tbg);color:var(--tink)}
+.solved-card{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.solved-q{font-weight:700;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.solved-a{padding:8px 12px;border-radius:10px;background:var(--okb);color:var(--ok);font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.solved-exp{margin:8px 0 0;color:var(--mut);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .seg.two{grid-template-columns:1fr 1fr}#mine{width:100%}
 select,#sname{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit;font-size:16px}
 #resume{width:100%}#grade{text-align:center;font-size:20px;font-weight:800;margin:0}
@@ -88,11 +94,12 @@ textarea{font-size:16px}
 <button id="theme" type="button"></button>
 <main>
 <header><h1>Sessiyaga tayyorgarlik</h1>
-<p>Yakuniy imtihon savollaringizni yuklang, mashq qiling va o'zingizni sinang</p></header>
+<p>Yakuniy imtihon savollaringizni yuklang, AI bilan javoblarini toping va test ishlang</p></header>
 
 <section id="setup">
 <div class="row" id="resumebox" hidden><button type="button" class="main" id="resume"></button></div>
 <div class="row" id="subjects" hidden><select id="subject" aria-label="Saqlangan fanlar"></select><button type="button" id="del">O'chirish</button></div>
+
 <h2>Savollar fayli</h2>
 <label class="drop" id="drop"><strong>Faylni tanlang yoki shu yerga tashlang</strong><span class="mut">Word (.docx) yoki matn (.txt), bir nechta fayl ham mumkin</span><input type="file" id="file" accept=".docx,.txt" multiple></label>
 <p id="info" role="status"></p>
@@ -119,17 +126,36 @@ Noto'g'ri javob
 Keyingi savol</pre>
 <p>Word'da raqam va harflarni avtomatik ro'yxat bilan emas, qo'lda yozing.</p></details>
 <details class="mut"><summary>Yoki matnni qo'lda joylash</summary><textarea id="src" aria-label="Savollar matni"></textarea></details>
-<details id="ai"><summary><b>✨ Faqat savollaringiz bormi? Javob variantlarini AI tuzsin</b></summary>
-<textarea id="aiq" aria-label="Variantsiz savollar" placeholder="Har bir savolni yangi qatorga yozing:
+
+<details id="ai" open>
+  <summary><b>🤖 AI yordamchi — Savollarga javob topish va test tuzish</b></summary>
+  <div class="row" style="margin-top:10px">
+    <span id="aistatus" class="badge warn">Server holati tekshirilmoqda…</span>
+  </div>
+  <textarea id="aiq" aria-label="AI uchun savollar" placeholder="Savollarni (variantsiz yoki javobsiz A/B/C/D variantlari bilan) shu yerga tashlang:
 1. O'zbekiston poytaxti qaysi shahar?
 2. Suvning kimyoviy formulasi qanday?"></textarea>
-<div class="row"><input type="password" id="apikey" autocomplete="off" aria-label="Gemini API kaliti" placeholder="Gemini API kalitini kiriting (AIza...)"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Bepul kalit olish</a></div>
-<p class="mut">Kalit faqat shu brauzerda saqlanadi. Savollar Google'ga yuboriladi, shuning uchun maxfiy ma'lumot yozmang. AI xato qilishi mumkin, javoblarni tekshiring.</p>
-<div class="row"><button class="main" id="gen" type="button">AI bilan test tuzish</button></div>
-<p id="aimsg" role="status"></p>
+  <div class="row" id="apikeyrow" hidden>
+    <input type="password" id="apikey" autocomplete="off" aria-label="Gemini API kaliti" placeholder="Gemini API kaliti (AIza...)">
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Kalit olish</a>
+  </div>
+  <div class="row">
+    <button class="main" id="solve" type="button">🤖 Har bir savolga javob topish</button>
+    <button id="gen" type="button">✨ Variantlar bilan test tuzish</button>
+  </div>
+  <p id="aimsg" role="status"></p>
+  <div id="solvedBox" hidden>
+    <div class="row">
+      <button type="button" id="copySolved">📋 Javoblarni nusxalash</button>
+      <button type="button" class="main" id="useSolved" hidden>✅ Topilgan javoblar bilan testga yuklash</button>
+    </div>
+    <div id="solvedList"></div>
+  </div>
 </details>
+
 <div class="row"><input type="text" id="sname" maxlength="60" placeholder="Fan nomi, masalan: Tarix" aria-label="Fan nomi"><button type="button" id="save">Fanni saqlash</button></div>
 <p class="mut" id="smsg" role="status"></p>
+
 <h2>Test sozlamalari</h2>
 <div class="seg two" id="mode"><button type="button" data-m="train" aria-pressed="false">📘 Mashq</button><button type="button" data-m="exam" aria-pressed="false">🎓 Imtihon</button></div>
 <p class="mut">Mashq: javob darhol ko'rinadi. Imtihon: taymer bilan, javoblar oxirida ko'rinadi.</p>
@@ -161,8 +187,8 @@ Keyingi savol</pre>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script>
-const $=id=>document.getElementById(id), KEY='random-quiz-v1';
-let parsed=[], test=[], cur=0;
+const $=id=>document.getElementById(id), KEY='random-quiz-v2';
+let parsed=[], test=[], cur=0, files=[], pick=30, timer=0, deadline=0, serverHasKey=false, lastSolved=[];
 
 function parse(text,first){
   const list=[];
@@ -204,10 +230,9 @@ function parse(text,first){
     const why=x.o.length<2?'variantlar 2 tadan kam':n===0?"to'g'ri javob belgilanmagan":n>1?"bir nechta to'g'ri javob belgilangan":'';
     why?bad.push(`${i+1}-savol: ${why}`):good.push(x);
   });
-  return {good,bad};
+  return {good,bad,rawList:list};
 }
 
-let files=[], pick=30, timer=0, deadline=0;
 function check(){
   const first=$('first').checked, texts=files.length?files.map(f=>f.text):[$('src').value];
   parsed=[];const bad=[];
@@ -219,6 +244,7 @@ function check(){
   plan();
   try{localStorage.setItem(KEY,JSON.stringify({files,t:$('src').value,f:first}))}catch(e){}
 }
+
 function amount(){const own=Math.floor(+$('count').value);const n=own>0?own:pick;return n>0?Math.min(n,parsed.length):parsed.length}
 function load_(k){try{return JSON.parse(localStorage.getItem(KEY+k))||[]}catch(e){return []}}
 let wrongSet=new Set(load_('-wrong')), past=load_('-history');
@@ -237,11 +263,13 @@ function plan(){
   $('plan').textContent=!parsed.length?'Avval savollar faylini yuklang.':want>parsed.length?`Faylda ${parsed.length} ta savol bor, shuning uchun ${parsed.length} tasi tushadi.`:`${parsed.length} ta savoldan tasodifiy ${amount()} tasi tushadi.`;
   for(const b of $('seg').children)b.setAttribute('aria-pressed',!(own>0)&&+b.dataset.n===pick);
 }
+
 function decode(buf){
   const b=new Uint8Array(buf);
   if(b[0]===255&&b[1]===254)return new TextDecoder('utf-16le').decode(b);
   try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1251').decode(b)}
 }
+
 async function load(list){
   if(!list.length)return;
   const out=[];
@@ -259,53 +287,144 @@ async function load(list){
   files=out;check();
   if(!parsed.length){
     $('aiq').value=out.map(f=>f.text).join('\n');files=[];check();
-    $('ai').open=true;$('aimsg').textContent="Faylda javob variantlari topilmadi. Savollar AI bo'limiga joylandi.";
+    $('ai').open=true;$('aimsg').textContent="Faylda belgilangan javoblar topilmadi. Savollar AI bo'limiga joylandi — javob topish yoki test tuzishni bosing.";
   }
 }
-function questions(text){
+
+function plainQuestions(text){
   const lines=text.split('\n').map(s=>s.trim()).filter(Boolean), num=/^\d+\s*[).]\s*/;
   if(!lines.some(l=>num.test(l)))return lines;
   const out=[];
   for(const l of lines){if(num.test(l)||!out.length)out.push(l.replace(num,''));else out[out.length-1]+=' '+l}
   return out;
 }
-async function ask(list,key){
-  const prompt="Quyidagi har bir savol uchun test tuz: bitta aniq to'g'ri javob va uchta ishonarli, lekin noto'g'ri variant. Savol matnini o'zgartirma, javoblarni savol tilida yoz. Faqat JSON massiv qaytar: [{\"q\":\"savol\",\"correct\":\"javob\",\"wrong\":[\"a\",\"b\",\"c\"]}]. Savollar: "+JSON.stringify(list);
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-  const d=await r.json().catch(()=>null);
-  if(!r.ok){
-    const apiErr=d?.error?.message||'';
-    if(r.status===429)throw new Error("So'rovlar limiti tugadi, birozdan keyin urinib ko'ring.");
-    if(r.status===401||r.status===403||(r.status===400&&/api\s*key/i.test(apiErr)))throw new Error('Gemini API kaliti noto‘g‘ri yoki faol emas.');
-    throw new Error(apiErr||'AI xizmati xatosi ('+r.status+')');
+
+function extractQuestionsForSolve(text){
+  const r=parse(text,false);
+  const withOpts=r.rawList.filter(x=>x.q&&x.o.length>=2);
+  if(withOpts.length){
+    return withOpts.map(x=>({q:x.q,options:x.o.map(o=>o.t)}));
   }
-  const raw=d?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
-  if(!raw)throw new Error("AI javob qaytarmadi, qayta urinib ko'ring.");
-  let out;
-  try{out=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))}
-  catch(e){throw new Error("AI javobini o'qib bo'lmadi, qayta urinib ko'ring.")}
-  const arr=Array.isArray(out)?out:Array.isArray(out?.questions)?out.questions:Object.values(out||{}).find(Array.isArray);
-  if(!Array.isArray(arr))throw new Error("AI kutilgan formatda javob qaytarmadi.");
-  return arr.filter(x=>x&&x.q&&x.correct&&Array.isArray(x.wrong)&&x.wrong.length);
+  return plainQuestions(text).map(q=>({q,options:[]}));
 }
+
+async function apiPost(path, payload){
+  const headers={'Content-Type':'application/json'};
+  const key=$('apikey').value.trim();
+  if(!serverHasKey && key) headers['x-gemini-key']=key;
+  const r=await fetch(path,{method:'POST',headers,body:JSON.stringify(payload)});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error(d?.error||`Server xatosi (${r.status})`);
+  return d;
+}
+
+async function checkServerHealth(){
+  try{
+    const r=await fetch('/api/health');
+    const d=await r.json();
+    serverHasKey=Boolean(d?.hasKey);
+    if(serverHasKey){
+      $('aistatus').className='badge ok';
+      $('aistatus').textContent=`✓ Serverda Gemini API ulangan (${d.model||'gemini-3.8-flash'})`;
+      $('apikeyrow').hidden=true;
+    }else{
+      $('aistatus').className='badge warn';
+      $('aistatus').textContent="Serverda GEMINI_API_KEY sozlanmagan — Render Environment'ga qo'shing yoki pastga kalit kiriting";
+      $('apikeyrow').hidden=false;
+    }
+  }catch{
+    $('aistatus').className='badge warn';
+    $('aistatus').textContent='Server bilan aloqa tekshirilmadi';
+    $('apikeyrow').hidden=false;
+  }
+}
+
 async function generate(){
-  const list=questions($('aiq').value), key=$('apikey').value.trim(), msg=t=>$('aimsg').textContent=t;
+  const raw=$('aiq').value.trim()||$('src').value.trim();
+  const list=plainQuestions(raw), msg=t=>$('aimsg').textContent=t;
   if(!list.length)return msg('Avval savollarni yozing.');
-  if(!key)return msg('Avval Gemini API kalitini kiriting.');
-  try{localStorage.setItem(KEY+'-api',key)}catch(e){}
-  $('gen').disabled=true;const blocks=[], one=s=>String(s).replace(/\s+/g,' ').trim();let error='';
+  if(!serverHasKey&&!$('apikey').value.trim())return msg('Avval Gemini API kalitini kiriting.');
+  $('gen').disabled=true;$('solve').disabled=true;
+  const blocks=[], one=s=>String(s).replace(/\s+/g,' ').trim();
+  let error='';
   try{
     for(let i=0;i<list.length;i+=20){
-      msg(`Tuzilmoqda: ${i} / ${list.length}…`);
-      const items=await ask(list.slice(i,i+20),key);
-      if(!items.length)throw new Error("AI savollar uchun variant tuza olmadi.");
-      for(const x of items)blocks.push([one(x.q),'#'+one(x.correct),...x.wrong.map(one)].join('\n====\n'));
+      msg(`Test tuzilmoqda: ${i} / ${list.length}…`);
+      const d=await apiPost('/api/generate',{questions:list.slice(i,i+20)});
+      for(const x of (d.items||[])){
+        blocks.push([one(x.q),'#'+one(x.correct),...x.wrong.map(one)].join('\n====\n'));
+      }
     }
-  }catch(e){error=e instanceof TypeError?"AI bilan bog'lanib bo'lmadi. Internet aloqasini tekshiring.":e.message}
-  $('gen').disabled=false;
-  if(blocks.length){files=[];$('src').value=blocks.join('\n++++\n');$('src').closest('details').open=true;check()}
-  msg((blocks.length?`${blocks.length} ta savol tayyor. Javoblarni «matnni qo'lda joylash» bo'limida tekshiring. `:'')+error);
+  }catch(e){
+    error=e instanceof TypeError?"Server bilan bog'lanib bo'lmadi.":e.message;
+  }
+  $('gen').disabled=false;$('solve').disabled=false;
+  if(blocks.length){
+    files=[];$('src').value=blocks.join('\n++++\n');$('src').closest('details').open=true;check();
+  }
+  msg((blocks.length?`${blocks.length} ta savol tayyor. «Matnni qo'lda joylash» bo'limida tekshirib testni boshlang. `:'')+error);
 }
+
+async function solveAll(){
+  const raw=$('aiq').value.trim()||$('src').value.trim();
+  const list=extractQuestionsForSolve(raw), msg=t=>$('aimsg').textContent=t;
+  if(!list.length)return msg('Avval savollarni yozing yoki fayl yuklang.');
+  if(!serverHasKey&&!$('apikey').value.trim())return msg('Avval Gemini API kalitini kiriting.');
+  $('solve').disabled=true;$('gen').disabled=true;$('solvedBox').hidden=true;
+  const all=[];let error='';
+  try{
+    for(let i=0;i<list.length;i+=15){
+      msg(`Javoblar topilmoqda: ${i} / ${list.length}…`);
+      const d=await apiPost('/api/solve',{questions:list.slice(i,i+15)});
+      all.push(...(d.answers||[]));
+    }
+  }catch(e){
+    error=e instanceof TypeError?"Server bilan bog'lanib bo'lmadi.":e.message;
+  }
+  $('solve').disabled=false;$('gen').disabled=false;
+  lastSolved=all;
+  renderSolved(all);
+  msg((all.length?`${all.length} ta savolga javob topildi. `:'')+error);
+}
+
+function renderSolved(items){
+  if(!items.length){$('solvedBox').hidden=true;return}
+  $('solvedBox').hidden=false;
+  const hasQuizItems=items.some(x=>Array.isArray(x.options)&&x.options.length>=2&&x.correctIndex!==null);
+  $('useSolved').hidden=!hasQuizItems;
+  $('solvedList').replaceChildren(...items.map((x,idx)=>{
+    const card=document.createElement('div');card.className='solved-card';
+    const q=document.createElement('p');q.className='solved-q';q.textContent=`${idx+1}. ${x.q}`;
+    const a=document.createElement('div');a.className='solved-a';
+    const label=x.correctIndex!==null?`${'ABCDEFGHIJ'.charAt(x.correctIndex)}) `:'';
+    a.textContent=`✓ Javob: ${label}${x.answer}`;
+    card.append(q,a);
+    if(x.explanation){
+      const exp=document.createElement('p');exp.className='solved-exp';exp.textContent=`Izoh: ${x.explanation}`;
+      card.append(exp);
+    }
+    return card;
+  }));
+}
+
+$('copySolved').onclick=async()=>{
+  if(!lastSolved.length)return;
+  const txt=lastSolved.map((x,i)=>{
+    const label=x.correctIndex!==null?`${'ABCDEFGHIJ'.charAt(x.correctIndex)}) `:'';
+    return `${i+1}. ${x.q}\nJavob: ${label}${x.answer}`+(x.explanation?`\nIzoh: ${x.explanation}`:'');
+  }).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('aimsg').textContent='Javoblar nusxalandi.'}catch{$('aimsg').textContent="Nusxalab bo'lmadi."}
+};
+
+$('useSolved').onclick=()=>{
+  const quizItems=lastSolved.filter(x=>Array.isArray(x.options)&&x.options.length>=2&&x.correctIndex!==null);
+  if(!quizItems.length)return;
+  const one=s=>String(s).replace(/\s+/g,' ').trim();
+  const blocks=quizItems.map(x=>[one(x.q),...x.options.map((o,i)=>(i===x.correctIndex?'#':'')+one(o))].join('\n====\n'));
+  files=[];$('src').value=blocks.join('\n++++\n');$('src').closest('details').open=true;check();
+  $('aimsg').textContent=`${blocks.length} ta savol testga yuklandi. Pastdan «Testni boshlash» ni bosing.`;
+};
+
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){if(id==='setup'){plan();resumeButton()}if(id!=='quiz')clearInterval(timer);for(const s of ['setup','quiz','result'])$(s).hidden=s!==id;scrollTo(0,0)}
 function start(qs,n){
@@ -360,7 +479,7 @@ function finish(){
   record(right);save_('-run',null);
   const pc=Math.round(right/test.length*100);
   $('grade').textContent=pc>=86?"🏆 Baho: 5 (a'lo)":pc>=71?'👍 Baho: 4 (yaxshi)':pc>=56?'🙂 Baho: 3 (qoniqarli)':'📚 Baho: 2 (yana tayyorlaning)';
-  $('score').textContent=`Natija: ${right} / ${test.length} (${Math.round(right/test.length*100)}%)`;
+  $('score').textContent=`Natija: ${right} / ${test.length} (${pc}%)`;
   $('detail').textContent=`To'g'ri: ${right} · Xato: ${test.length-right-skip} · Javobsiz: ${skip}`;
   $('wrong').hidden=right===test.length;
   $('review').replaceChildren(...test.map((x,n)=>{
@@ -384,6 +503,7 @@ for(const ev of ['dragover','drop'])addEventListener(ev,e=>e.preventDefault());
 drop.ondragover=()=>drop.classList.add('over');drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{drop.classList.remove('over');load([...e.dataTransfer.files])};
 $('gen').onclick=generate;
+$('solve').onclick=solveAll;
 try{$('apikey').value=localStorage.getItem(KEY+'-api')||''}catch(e){}
 $('apikey').oninput=()=>{try{localStorage.setItem(KEY+'-api',$('apikey').value.trim())}catch(e){}};
 $('mine').onclick=()=>{const w=mistakes();start(w,w.length)};
@@ -441,7 +561,7 @@ function theme(d){
 let dark=false;try{dark=localStorage.getItem(KEY+'-theme')==='dark'}catch(e){}
 theme(dark);
 $('theme').onclick=()=>{dark=!dark;theme(dark);try{localStorage.setItem(KEY+'-theme',dark?'dark':'light')}catch(e){}};
-check();resumeButton();
+check();resumeButton();checkServerHealth();
 </script>
 </body>
 </html>

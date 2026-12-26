@@ -1,0 +1,12 @@
+{
+  "name": "quiz-test",
+  "version": "2.0.0",
+  "description": "Sessiyaga tayyorgarlik — AI test tuzuvchi va savollarga javob topuvchi web ilova",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
