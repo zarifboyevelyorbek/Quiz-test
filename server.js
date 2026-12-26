@@ -27,11 +27,8 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-function getApiKey(req) {
-  const envKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (envKey) return envKey;
-  const headerKey = req.headers['x-gemini-key'];
-  return typeof headerKey === 'string' ? headerKey.trim() : '';
+function getApiKey() {
+  return (process.env.GEMINI_API_KEY || '').trim();
 }
 
 function sendJson(res, status, data) {
@@ -71,8 +68,8 @@ function readBody(req, maxBytes = 2 * 1024 * 1024) {
 async function callGeminiJson(prompt, apiKey) {
   if (!apiKey) {
     throw Object.assign(
-      new Error("Serverda GEMINI_API_KEY sozlanmagan. Render Environment Variables bo'limiga GEMINI_API_KEY qo'shing yoki kalitni kiriting."),
-      { status: 401 }
+      new Error("AI xizmati vaqtincha sozlanmagan (GEMINI_API_KEY topilmadi)."),
+      { status: 503 }
     );
   }
 

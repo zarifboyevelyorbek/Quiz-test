@@ -129,16 +129,9 @@ Keyingi savol</pre>
 
 <details id="ai" open>
   <summary><b>🤖 AI yordamchi — Savollarga javob topish va test tuzish</b></summary>
-  <div class="row" style="margin-top:10px">
-    <span id="aistatus" class="badge warn">Server holati tekshirilmoqda…</span>
-  </div>
   <textarea id="aiq" aria-label="AI uchun savollar" placeholder="Savollarni (variantsiz yoki javobsiz A/B/C/D variantlari bilan) shu yerga tashlang:
 1. O'zbekiston poytaxti qaysi shahar?
 2. Suvning kimyoviy formulasi qanday?"></textarea>
-  <div class="row" id="apikeyrow" hidden>
-    <input type="password" id="apikey" autocomplete="off" aria-label="Gemini API kaliti" placeholder="Gemini API kaliti (AIza...)">
-    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Kalit olish</a>
-  </div>
   <div class="row">
     <button class="main" id="solve" type="button">🤖 Har bir savolga javob topish</button>
     <button id="gen" type="button">✨ Variantlar bilan test tuzish</button>
@@ -188,7 +181,7 @@ Keyingi savol</pre>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='random-quiz-v2';
-let parsed=[], test=[], cur=0, files=[], pick=30, timer=0, deadline=0, serverHasKey=false, lastSolved=[];
+let parsed=[], test=[], cur=0, files=[], pick=30, timer=0, deadline=0, lastSolved=[];
 
 function parse(text,first){
   const list=[];
@@ -309,41 +302,16 @@ function extractQuestionsForSolve(text){
 }
 
 async function apiPost(path, payload){
-  const headers={'Content-Type':'application/json'};
-  const key=$('apikey').value.trim();
-  if(!serverHasKey && key) headers['x-gemini-key']=key;
-  const r=await fetch(path,{method:'POST',headers,body:JSON.stringify(payload)});
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>null);
   if(!r.ok)throw new Error(d?.error||`Server xatosi (${r.status})`);
   return d;
-}
-
-async function checkServerHealth(){
-  try{
-    const r=await fetch('/api/health');
-    const d=await r.json();
-    serverHasKey=Boolean(d?.hasKey);
-    if(serverHasKey){
-      $('aistatus').className='badge ok';
-      $('aistatus').textContent=`✓ Serverda Gemini API ulangan (${d.model||'gemini-3.8-flash'})`;
-      $('apikeyrow').hidden=true;
-    }else{
-      $('aistatus').className='badge warn';
-      $('aistatus').textContent="Serverda GEMINI_API_KEY sozlanmagan — Render Environment'ga qo'shing yoki pastga kalit kiriting";
-      $('apikeyrow').hidden=false;
-    }
-  }catch{
-    $('aistatus').className='badge warn';
-    $('aistatus').textContent='Server bilan aloqa tekshirilmadi';
-    $('apikeyrow').hidden=false;
-  }
 }
 
 async function generate(){
   const raw=$('aiq').value.trim()||$('src').value.trim();
   const list=plainQuestions(raw), msg=t=>$('aimsg').textContent=t;
   if(!list.length)return msg('Avval savollarni yozing.');
-  if(!serverHasKey&&!$('apikey').value.trim())return msg('Avval Gemini API kalitini kiriting.');
   $('gen').disabled=true;$('solve').disabled=true;
   const blocks=[], one=s=>String(s).replace(/\s+/g,' ').trim();
   let error='';
@@ -369,7 +337,6 @@ async function solveAll(){
   const raw=$('aiq').value.trim()||$('src').value.trim();
   const list=extractQuestionsForSolve(raw), msg=t=>$('aimsg').textContent=t;
   if(!list.length)return msg('Avval savollarni yozing yoki fayl yuklang.');
-  if(!serverHasKey&&!$('apikey').value.trim())return msg('Avval Gemini API kalitini kiriting.');
   $('solve').disabled=true;$('gen').disabled=true;$('solvedBox').hidden=true;
   const all=[];let error='';
   try{
@@ -504,8 +471,6 @@ drop.ondragover=()=>drop.classList.add('over');drop.ondragleave=()=>drop.classLi
 drop.ondrop=e=>{drop.classList.remove('over');load([...e.dataTransfer.files])};
 $('gen').onclick=generate;
 $('solve').onclick=solveAll;
-try{$('apikey').value=localStorage.getItem(KEY+'-api')||''}catch(e){}
-$('apikey').oninput=()=>{try{localStorage.setItem(KEY+'-api',$('apikey').value.trim())}catch(e){}};
 $('mine').onclick=()=>{const w=mistakes();start(w,w.length)};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const exam=b.dataset.m==='exam';
   $('inst').checked=!exam;$('mins').value=exam?Math.max(10,amount()):'';
@@ -561,7 +526,7 @@ function theme(d){
 let dark=false;try{dark=localStorage.getItem(KEY+'-theme')==='dark'}catch(e){}
 theme(dark);
 $('theme').onclick=()=>{dark=!dark;theme(dark);try{localStorage.setItem(KEY+'-theme',dark?'dark':'light')}catch(e){}};
-check();resumeButton();checkServerHealth();
+check();resumeButton();
 </script>
 </body>
 </html>
